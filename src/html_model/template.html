@@ -100,7 +100,7 @@ svg .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .warns ul { margin: 4px 0 0; padding-left: 18px; }
 .note { font-size: 12px; color: var(--ink-3); margin-top: 10px; }
 
-section.info { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+section.info { margin-top: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .info h2 { font-size: 15px; }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
@@ -154,7 +154,7 @@ code { font-family: var(--font-num); font-size: .92em; }
     <div>
       <div class="eyebrow">인공신경망 · UCI 실험 데이터 1,030건</div>
       <h1>콘크리트 목표 강도 달성 확률</h1>
-      <p class="lede">배합(재료 7종 단위량)과 목표 강도를 넣으면, 실험 데이터 1,030건으로 학습한 인공신경망이 정한 재령에서 압축강도가 목표 이상일 확률을 계산합니다. 공식(Abrams·ACI 209) 값은 비교용으로만 함께 보여 줍니다. 계산은 이 브라우저 안에서만 이루어집니다.</p>
+      <p class="lede">배합(재료 7종 단위량)과 목표 강도를 넣으면, 실험 데이터 1,030건으로 학습한 인공신경망이 정한 재령에서 압축강도가 목표 이상일 확률을 계산합니다. 같은 배합을 공식(Abrams·ACI 209)으로 계산한 강도도 참고로 보여 줍니다. 계산은 이 브라우저 안에서만 이루어집니다.</p>
     </div>
   </header>
 
@@ -197,8 +197,7 @@ code { font-family: var(--font-num); font-size: .92em; }
       </div>
       <div class="stats">
         <div class="stat key"><span>ANN 예측 강도 μ ± σ</span><b id="s-mu">–</b></div>
-        <div class="stat"><span>공식 계산 강도 (비교용, Abrams·ACI 209)</span><b id="s-formula">–</b></div>
-        <div class="stat"><span>차이 (ANN − 공식)</span><b id="s-diff">–</b></div>
+        <div class="stat"><span>이 배합을 공식(Abrams·ACI 209)으로 계산하면</span><b id="s-formula">–</b></div>
       </div>
       <div class="chart">
         <h3 id="dist-title">예상 강도 분포와 목표 강도 (색칠한 넓이 = 달성 확률)</h3>
@@ -215,16 +214,6 @@ code { font-family: var(--font-num); font-size: .92em; }
   </div>
 
   <section class="info">
-    <div class="panel">
-      <h2>모델 성능 <small id="perf-sub"></small></h2>
-      <div class="tbl"><table id="perf"></table></div>
-      <div class="tbl" style="margin-top:12px"><table id="perf-p"></table></div>
-    </div>
-    <div class="panel">
-      <h2>성능 검증</h2>
-      <ul class="vlist" id="valid"></ul>
-      <div class="tbl" style="margin-top:10px"><table class="mini" id="rel"></table></div>
-    </div>
     <div class="panel">
       <h2>데이터와 계산 방식</h2>
       <ul id="about"></ul>
@@ -298,8 +287,8 @@ code { font-family: var(--font-num); font-size: .92em; }
     }
     s += `<text x="${W - R}" y="${H - 2}" text-anchor="end">MPa</text>`;
     $("dist").setAttribute("viewBox", `0 0 ${W} ${H}`); $("dist").innerHTML = s;
-    $("dist-title").textContent = isA ? "ANN 예측 강도 분포와 목표 강도 (색칠한 넓이 = 달성 확률, 점선 = 공식 값)"
-                                      : "ANN 예측 강도 분포와 목표 강도 (확률은 보정 적용 값, 점선 = 공식 값)";
+    $("dist-title").textContent = isA ? "ANN 예측 강도 분포와 목표 강도 (색칠한 넓이 = 달성 확률)"
+                                      : "ANN 예측 강도 분포와 목표 강도 (확률은 보정 적용 값)";
   }
 
   function chartW(id) { const w = $(id).getBoundingClientRect().width; return Math.round(Math.max(300, Math.min(w || 640, 900))); }
@@ -346,11 +335,9 @@ code { font-family: var(--font-num); font-size: .92em; }
     $("mbar").className = "mbar v-" + v.level + ($("mbar").classList.contains("away") ? " away" : "");
     $("s-mu").textContent = `${fmt(st.mu)} ± ${fmt(st.sigma)} MPa`;
     $("s-formula").textContent = `${fmt(st.formula)} MPa`;
-    const df = st.mu - st.formula;
-    $("s-diff").textContent = `${df >= 0 ? "+" : "−"}${fmt(Math.abs(df))} MPa`;
     $("d-wb").textContent = fmt(st.wb, 3); $("d-wc").textContent = fmt(st.wc, 3);
     $("d-sum").textContent = fmt(CM.MATERIALS.reduce((a, k) => a + inp.mix[k], 0), 0);
-    drawDist(st.mu, st.sigma, inp.target, !MODEL.chosen.endsWith("+보정"), st.formula);
+    drawDist(st.mu, st.sigma, inp.target, !MODEL.chosen.endsWith("+보정"), NaN);
     drawCurve(inp);
     const fb = $("fck-box");
     if (Number.isFinite(inp.fck) && inp.fck > 0) {
@@ -369,30 +356,7 @@ code { font-family: var(--font-num); font-size: .92em; }
   }
 
   function renderInfo() {
-    const V = MODEL.validation || {}, d = MODEL.data || {};
-    const r3 = (v) => fmt(v, 3), r2 = (v) => fmt(v, 2);
-    $("perf-sub").textContent = d.test ? `학습 ${d.train}건 · 테스트 ${d.test}건` : "";
-    if (V.test) {
-      const B = V.baselines || {};
-      const row = (lab, r, cls) => r ? `<tr class="${cls || ""}"><td>${lab}</td><td class="num">${r3(r["R²"])}</td><td class="num">${r2(r["MAE(MPa)"])}</td><td class="num">${r2(r["RMSE(MPa)"])}</td></tr>` : "";
-      $("perf").innerHTML = `<thead><tr><th>강도 예측 (테스트 = 처음 보는 배합)</th><th class="num">R²</th><th class="num">MAE</th><th class="num">RMSE</th></tr></thead><tbody>` +
-        row("ANN (이 계산기)", V.test, "best") + row("참고: 공식 (Abrams·ACI 209)", B["참고: 공식 (테스트)"]) +
-        row("기준: 선형회귀", B["기준: 선형회귀 (테스트)"]) + row("기준: 평균값", B["기준: 평균값 (테스트)"]) + "</tbody>";
-    }
-    if (V.prob) {
-      $("perf-p").innerHTML = `<thead><tr><th>확률 예측 (28일, 목표 21~40 MPa)</th><th class="num">Brier</th><th class="num">로그손실</th><th class="num">ECE</th><th class="num">AUC</th></tr></thead><tbody>` +
-        `<tr><td>${MODEL.chosen}</td><td class="num">${r3(V.prob["Brier"])}</td><td class="num">${r3(V.prob["로그손실"])}</td><td class="num">${r3(V.prob["ECE"])}</td><td class="num">${r3(V.prob["AUC"])}</td></tr></tbody>`;
-    }
-    const items = [];
-    if (V.cv) items.push(`반복 그룹 교차검증 (${V.cv.runs}회): R² <b>${r3(V.cv["R²"].mean)} ± ${r3(V.cv["R²"].std)}</b>, RMSE <b>${r2(V.cv["RMSE(MPa)"].mean)} ± ${r2(V.cv["RMSE(MPa)"].std)}</b> MPa`);
-    if (V.ci) items.push(`테스트 R² 95% 신뢰구간: <b>${r3(V.ci["R²"][0])} ~ ${r3(V.ci["R²"][1])}</b> (배합 단위 부트스트랩)`);
-    if (V.train && V.test) items.push(`과적합 확인: 학습 R² <b>${r3(V.train["R²"])}</b> vs 테스트 <b>${r3(V.test["R²"])}</b>`);
-    if (V.within5 !== undefined) items.push(`오차 ±5 MPa 이내 <b>${fmt(100 * V.within5)}%</b>, ±10 MPa 이내 <b>${fmt(100 * V.within10)}%</b>`);
-    if (V.phys) V.phys.filter((p) => /물|시멘트|재령 7/.test(p["바꾼 것"])).forEach((p) => items.push(`물리적 타당성: ${p["바꾼 것"]} → ${p["기대"]}한 배합 <b>${p["기대대로 움직인 배합"]}</b>`));
-    if (V.formula_diff) items.push(`ANN과 공식의 평균 절대 차이 <b>${r2(V.formula_diff["평균 절대 차이"])}</b> MPa, ANN이 실제에 더 가까운 배합 <b>${fmt(100 * V.formula_diff["ANN이 실제에 더 가까운 비율"])}%</b>`);
-    $("valid").innerHTML = items.map((t) => `<li>${t}</li>`).join("");
-    if (V.reliability) $("rel").innerHTML = `<thead><tr><th>예측 확률 구간 (28일)</th><th class="num">건수</th><th class="num">평균 예측</th><th class="num">실제 달성</th></tr></thead><tbody>` +
-      V.reliability.map((r) => `<tr><td>${r["확률 구간"]}</td><td class="num">${r["건수"]}</td><td class="num">${fmt(100 * r["평균 예측"])}%</td><td class="num">${fmt(100 * r["실제 달성"])}%</td></tr>`).join("") + "</tbody>";
+    const d = MODEL.data || {};
     $("about").innerHTML = [
       `UCI Concrete Compressive Strength ${d.rows ? d.rows.toLocaleString("ko-KR") + "건" : ""} 전부 사용 (서로 다른 배합 ${d.mixes || "–"}개, 재령 1~365일)`,
       "같은 배합은 학습·테스트 한쪽에만 들어가도록 배합 기준으로 나눔",
