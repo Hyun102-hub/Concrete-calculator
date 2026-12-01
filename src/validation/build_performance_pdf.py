@@ -62,7 +62,7 @@ fig, ax = plt.subplots(figsize=(7.4, 2.4), dpi=200)
 ax.hist(PR["오차"].clip(-25, 25), bins=np.arange(-25, 25.5, 1), color=BLUE, edgecolor="white", linewidth=0.4)
 for v in (-5, 5): ax.axvline(v, color=INK2, lw=0.8, ls=":")
 ax.axvline(0, color=INK, lw=0.8)
-ax.set_xlabel("예측 − 실제 (MPa, ±25에서 자름)".replace("−", "-"), fontsize=9, color=INK2); ax.set_ylabel("예측 건수", fontsize=9, color=INK2); style(ax)
+ax.set_xlabel("예측 - 실제 (MPa, ±25에서 자름)".replace("-", "-"), fontsize=9, color=INK2); ax.set_ylabel("예측 건수", fontsize=9, color=INK2); style(ax)
 plt.tight_layout(); fig.savefig(FIG / "p_err.png"); plt.close(fig)
 
 # ── 그림: 배합별 평균 예측 vs 실제 ──
@@ -189,7 +189,7 @@ story += [P(f"2. 오차 분포 (검증 예측 {len(PR):,}건)", "h1"), IM("p_err
 story += [KeepTogether([P("재령 구간별", "h2"), T([SEGH] + seg(PR, "재령 구간"), SEGW, right=(1, 2, 3, 4, 5, 6))]),
           KeepTogether([P("배합 종류별", "h2"), T([SEGH] + seg(PR, "배합 종류"), SEGW, right=(1, 2, 3, 4, 5, 6))]),
           KeepTogether([P("물-결합재비(W/B) 구간별", "h2"), T([SEGH] + seg(PR, "W/B 구간"), SEGW, right=(1, 2, 3, 4, 5, 6))]),
-          P("평균 편향 +는 높게, −는 낮게 예측한다는 뜻. 상대오차 = |예측 − 실제| ÷ 실제 강도.", "small")]
+          P("평균 편향 +는 높게, -는 낮게 예측한다는 뜻. 상대오차 = |예측 - 실제| ÷ 실제 강도.", "small")]
 
 wrows = [["배합 (시멘트·슬래그·플라이애시·물·감수제)", "재령", "실제", "평균 예측", "차이", "검증 횟수"]]
 for i, r in worst.iterrows():
