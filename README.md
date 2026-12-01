@@ -27,6 +27,7 @@
 |---|---|
 | `index.html` | 사이트로 보이는 계산기 (파일 하나로 동작) |
 | `colab_한칸_코드.py` | Colab 칸 하나에 붙여 넣으면 데이터 받기 → ANN 학습 → 확률 예측까지 실행되는 코드 (계산기와 같은 결과) |
+| `모델_제작과정.pdf` | 데이터 전처리부터 학습·공식·확률 계산·검증·프로그램화까지 만든 순서 12단계 정리 |
 | `src/concrete_ann_prob.ipynb` | Google Colab 학습·검증 노트북 |
 | `src/concrete_ann_prob_실행결과.ipynb` | 노트북 실행 결과 |
 | `src/model_export.json` | 학습된 모델 (가중치·σ·비교용 공식 계수·검증 결과) |
