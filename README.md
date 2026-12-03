@@ -31,7 +31,7 @@
 | `src/concrete_ann_prob.ipynb` | Google Colab 학습·검증 노트북 |
 | `src/concrete_ann_prob_실행결과.ipynb` | 노트북 실행 결과 |
 | `src/model_export.json` | 학습된 모델 (가중치·σ·비교용 공식 계수·검증 결과) |
-| `src/html_model/` | 계산기 화면(`template.html`), 계산 코드(`model_core.js`), 생성 스크립트(`build_html.py`) |
+| `src/html_model/` | 계산기 화면(`template.html`), 계산 코드(`model_core.js`), 생성 스크립트(`build_html.py`), 사용 설명서 생성 스크립트(`build_manual.py`) |
 | `src/data_build/raw/` | UCI 원자료 |
 | `src/validation/` | 모델과 별도로 돌리는 반복 무작위 7:3 검증 노트북, 회차별 결과(csv), 회차별·배합별 예측(parquet), 보고서 생성 스크립트 |
 | `모델성능_1000회검증.pdf` | 무작위 7:3 분할 1,000회 반복 검증 결과 보고서 (부록에 1,000회 회차별 결과 전체) |
@@ -41,7 +41,8 @@
 | `ANN_직접계산.xlsx` | 계산기 신경망의 가중치 641개로 엑셀 수식만 써서 강도·확률을 계산 (계산기와 같은 값) |
 | `src/ann_proof/ANN_확인.ipynb` | 신경망 구조, 학습 과정, 손 계산 재현, 계산기 가중치와 비교를 직접 확인하는 Colab 노트북 |
 | `src/이전모델_공식결합/` | 이전 버전 (공식 값을 ANN 입력에 넣은 모델)과 그 엑셀·설명서 |
-| `계산기_사용설명서.pdf` | 이전 버전 기준 사용 설명서 (화면 구성은 같고, 숫자와 일부 칸 이름이 바뀜) |
+| `발표_예상질문.txt` | 발표 예상 질문과 답 45개 (검수한 숫자 기준, 문서에 그대로 붙여 넣기용) |
+| `계산기_사용설명서.pdf` | 계산기 사용 설명서 (화면 칸별 뜻, 그래프 읽는 법, fck 보기, 활용 예시, 주의할 점, 여는 방법) |
 
 ## 계산기 다시 만들기
 
